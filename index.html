@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COLLAGE ARTBOOK ARCHIVE</title>
+<meta name="claude:search" content="A grayscale wireframe prototype of a collage artbook archive website, rebuilt from its Figma frame. A desk with scissors, washi tape, an open artbook, a receipt of favourite things and a folder in the centre; clicking the folder flips its front down, the desk slides away and the collage pages pour out into a free-form scrolling layout. Clicking a page shows it large on a dimmed background. Similar to a scrapbook or portfolio landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:#fff;color:#333;font:15px/1.5 "Noto Sans KR",sans-serif;overflow:hidden}
+.n{position:absolute;left:0;top:0;transform-origin:0 0}
+.x{background:linear-gradient(to top right,transparent calc(50% - .75px),#bdbdbd calc(50% - .75px),#bdbdbd calc(50% + .75px),transparent calc(50% + .75px)),linear-gradient(to bottom right,transparent calc(50% - .75px),#bdbdbd calc(50% - .75px),#bdbdbd calc(50% + .75px),transparent calc(50% + .75px))}
+.bc{background:repeating-linear-gradient(90deg,#333 0 2px,transparent 2px 4px,#333 4px 5px,transparent 5px 8px,#333 8px 11px,transparent 11px 12px,#333 12px 13px,transparent 13px 16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#desk{position:fixed;inset:0;overflow:hidden;background:#fff}
+#desk.gone{visibility:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1))}
+.L{position:absolute;inset:0;pointer-events:none}
+.slide{transition:translate .9s cubic-bezier(.65,0,.35,1)}
+#Lunder{transition-delay:.3s}#Labove{transition-delay:.38s}#Lback{transition-delay:.55s}
+#Lfront{transform-origin:690px 730px;transform:perspective(1800px) rotate(-5.4deg) rotateX(0deg) rotate(5.4deg);transition:transform .7s cubic-bezier(.5,0,.3,1),translate .9s .5s cubic-bezier(.65,0,.35,1),filter .7s}
+.lift{transition:translate .35s ease}
+.hov .lift{translate:0 -8px}
+.pk{position:absolute;inset:0;transition:translate .4s cubic-bezier(.3,1.5,.5,1),rotate .4s,opacity .3s;transform-origin:var(--ox) var(--oy)}
+.hov .pk{translate:0 -18px}
+.open .slide{translate:0 1150px}
+.open #Lfront{transform:perspective(1800px) rotate(-5.4deg) rotateX(-80deg) rotate(5.4deg);filter:brightness(.88)}
+.open .pk{translate:var(--px) -1250px;rotate:var(--pr);transition:translate .95s calc(.18s + var(--i)*.06s) cubic-bezier(.5,-.25,.6,1),rotate .95s calc(.18s + var(--i)*.06s)}
+#hit{position:absolute;pointer-events:auto;cursor:pointer;outline:none}
+#hit:focus-visible{outline:3px solid #333;outline-offset:6px;border-radius:14px}
+.open #hit{pointer-events:none}
+</style>
+<div id="desk">
+ <div class="stage" id="stage">
+  <div class="L slide" id="Lunder"></div>
+  <div class="L slide" id="Lback"><div class="L lift" id="Lback2"></div></div>
+  <div class="L lift" id="Lpeek"></div>
+  <div class="L slide" id="Lfront2"><div class="L lift"><div class="L" id="Lfront"></div></div></div>
+  <div class="L slide" id="Labove"></div>
+  <div id="hit" role="button" tabindex="0" aria-label="폴더 열기"></div>
+ </div>
+</div>
+
+<style>
+#book{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;visibility:hidden;background:#f6f6f6}
+#book.show{visibility:visible}
+#canvasWrap{position:relative;width:100%}
+#canvas{position:absolute;left:0;top:0;width:1440px;transform-origin:0 0}
+.it{position:absolute;left:0;top:0;transform-origin:0 0}
+.pg{cursor:zoom-in;transition:scale .3s}
+.pg:hover{scale:1.02}
+.pg:focus-visible{outline:3px solid #333;outline-offset:4px}
+.rv{opacity:0;translate:0 70px;transition:opacity .6s,translate .8s cubic-bezier(.2,.9,.3,1.1)}
+.rv.in{opacity:1;translate:0 0}
+#backlink{cursor:pointer}
+#backlink:hover{text-decoration:underline}
+#prog{position:fixed;right:18px;top:30vh;width:2px;height:40vh;background:#dbdbdb;visibility:hidden}
+#prog i{display:block;width:100%;height:0;background:#333}
+#book.show~#prog{visibility:visible}
+</style>
+<main id="book" aria-label="아트북 펼침"><div id="canvasWrap"><div id="canvas"></div></div></main>
+<div id="prog"><i></i></div>
+
+<style>
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.8);display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;cursor:zoom-out;z-index:10}
+#lb.on{opacity:1;visibility:visible}
+#lb div{background-color:#ebebeb;display:grid;place-items:center;color:#595959;font-weight:500;scale:.9;transition:scale .35s cubic-bezier(.2,.9,.3,1.2)}
+#lb.on div{scale:1}
+</style>
+<div id="lb" role="dialog" aria-label="콜라주 크게 보기"><div class="x">콜라주 이미지</div></div>
+
+<script>
+{
+// ---------- colours ----------
+const W='#fff',c51='#333',c89='#595959',c115='#737373',c153='#999',c189='#bdbdbd',c199='#c7c7c7',c204='#ccc',c219='#dbdbdb',c230='#e6e6e6',c235='#ebebeb',c242='#f2f2f2',c247='#f7f7f7';
+const I=[1,0,0,1,0,0],P=(x,y)=>[1,0,0,1,x,y];
+const RF=(e,f)=>[0.996,-0.094,0.094,0.996,e,f]; // folder tilt
+// ---------- node builders (data mirrors the Figma frame) ----------
+const F=(m,w,h,o={},ch=[])=>({t:'f',m,w,h,...o,ch});
+const R=(m,w,h,o={})=>({t:'r',m,w,h,...o});
+const E=(m,w,h,o={})=>({t:'e',m,w,h,...o});
+const T=(m,w,h,c,ff,fs,sz,al,col,ar)=>({t:'T',m,w,h,c,ff,fs,sz,al,col,ar});
+const X=(w,h)=>({t:'x',m:I,w,h});
+const tape=(m,w,h=26,sw=1)=>R(m,w,h,{o:.85,f:W,s:c153,sw,d:1});
+const photo=(m,w,h,iw,ih,extra=[])=>F(m,w,h,{f:W,s:c153,sw:1.5,clip:1},[F(P(8,8),iw,ih,{f:c235,clip:1},[X(iw,ih),...extra])]);
+const tornF=(m,w,h,tw,th,ty,f,more=[])=>F(m,w,h,{clip:1},[{t:'torn',m:P(0,ty),w:tw,h:th,f,s:c153},...more]);
+const starPath=s=>{const c=s/2,p=[];for(let k=0;k<10;k++){const r=k%2?c*.382:c,a=(-90+k*36)*Math.PI/180;p.push((c+r*Math.cos(a)).toFixed(2)+' '+(c+r*Math.sin(a)).toFixed(2));}return 'M'+p.join(' L')+'Z';};
+const star=(e,f,s)=>({t:'v',m:RF(e,f),w:s,h:s,fg:[starPath(s)],f:c153});
+
+const dots=()=>Array.from({length:14},(_,i)=>E(P(i%2?30:10,20+i*78),16,16,{f:c199}));
+const scissors='<svg viewBox="0 0 260 160" width="260" height="160" fill="none"><circle cx="40" cy="45" r="30" stroke="#8c8c8c" stroke-width="10"/><circle cx="40" cy="118" r="30" stroke="#8c8c8c" stroke-width="10"/><path d="M66 58 250 100 240 108 70 75Z" fill="#d9d9d9" stroke="#999" stroke-width="2"/><path d="M66 105 250 60 240 52 70 88Z" fill="#d9d9d9" stroke="#999" stroke-width="2"/><circle cx="118" cy="81" r="5" fill="#8c8c8c"/></svg>';
+
+const UNDER=[
+ F([0.978,0.208,-0.208,0.978,1260,-120],56,1100,{f:c235,s:c153,sw:1.5},dots()),
+ F([0.978,0.208,-0.208,0.978,1350,-140],56,1100,{f:c235,s:c153,sw:1.5},dots()),
+ E(P(200,740),130,130,{f:c235,s:c153,sw:1.5,ir:.55}),
+ E(P(30,640),190,190,{f:c235,s:c153,sw:1.5,ir:.55}),
+ ...[[284.7,757.2],[235.3,757.2],[210.6,800],[235.3,842.8],[284.7,842.8],[309.4,800],[156.1,667.5],[83.9,667.5],[47.8,730],[83.9,792.5],[156.1,792.5],[192.2,730]].map(([x,y])=>E(P(x,y),10,10,{f:c199})),
+ {t:'svg',m:[0.824,0.566,-0.566,0.824,83.026,11.364],w:260,h:160,svg:scissors},
+ F([0.99,0.139,-0.139,0.99,-40,250],380,270,{f:W,s:c153,sw:1.5,rad:4,clip:1},[
+  R(P(189,0),2,270,{f:c153}),
+  photo([0.996,0.087,-0.087,0.996,40,30],110,90,94,74),
+  tornF([0.999,-0.052,0.052,0.999,30,140],130,90,129.4,89.6,.2,c219),
+  tape([0.99,0.139,-0.139,0.99,60,22],60),
+  tornF([0.998,-0.07,0.07,0.998,210,30],140,110,140,108.7,.5,c230),
+  photo([0.995,-0.105,0.105,0.995,230,140],100,110,84,70),
+  tape([0.985,-0.174,0.174,0.985,270,130],60)])
+];
+const BACK=[R(RF(231,130.307),320,80,{f:c199,s:c153,sw:1.5,rad:16}),R(RF(235.142,174.112),800,596,{f:c199,s:c153,sw:1.5,rad:14})];
+// peek items: [nodes, origin x, origin y]
+const PEEK=[
+ [[tornF([0.987,-0.163,0.163,0.987,268.94,106.631],330,200,329.3,199.4,.3,c247)],430,200],
+ [[photo([0.98,-0.198,0.198,0.98,297.865,93.851],150,120,134,104)],370,150],
+ [[F([0.999,-0.042,0.042,0.999,475.183,56.996],260,230,{clip:1},[T(P(10,108),240,14,'콜라주 페이지','Noto Sans KR','Medium',12,'CENTER',c89,'HEIGHT')]),{t:'torn',m:[0.999,-0.042,0.042,0.999,474.65,51.019],w:259.9,h:229.9,f:c230,s:c153}],600,170],
+ [[photo([1,0.028,-0.028,1,692.324,16.375],130,160,114,120)],755,95],
+ [[tornF([0.984,-0.181,0.181,0.984,786.631,57.681],200,190,199.3,189.3,.2,c242)],890,150],
+ [[tornF([0.997,0.08,-0.08,0.997,823.629,24.049],110,60,108.9,58.8,.1,c204,[T(P(10,23.5),90,13,'TICKET','Noto Sans KR','Medium',11,'CENTER',c89,'HEIGHT')])],875,55],
+ [[tape([0.993,0.115,-0.115,0.993,345.76,69.233],90)],390,80],
+ [[tape([0.964,-0.266,0.266,0.964,721.249,3.595],80)],760,15],
+ [[tape([1,0.01,-0.01,1,865.334,40.195],70)],900,52]
+];
+const FRONT=[
+ R(RF(246.061,289.597),800,480,{f:c219,s:c153,sw:1.5,rad:14}),
+ T(RF(263.759,476.762),800,182,'COLLAGE ARTBOOK\nARCHIVE','Nanum Pen','Regular',96,'CENTER',c51,'HEIGHT'),
+ star(368.353,308.167,26),star(907.837,277.246,22),star(912.401,537.974,30),star(411.398,444.722,18),
+ F([0.987,-0.163,0.163,0.987,308.619,313.815],130,36,{s:c153,sw:1.5,rad:4},[T(P(0,8.5),130,19,'COLLAGE','Noto Sans KR','Bold',16,'CENTER',c89,'HEIGHT')]),
+ F([1,-0.007,0.007,1,802.633,226.926],210,120,{f:W,s:c153,sw:1.5,e:[3,6,10,0,'rgba(0,0,0,.12)']},[
+  F(P(12,14),72,92,{f:c235,clip:1},[X(72,92),T(P(0,38),72,12,'내 사진','Noto Sans KR','Medium',10,'CENTER',c115,'HEIGHT')]),
+  T(P(96,16),29,12,'NAME','Noto Sans KR','Bold',10,'LEFT',c51,'WIDTH_AND_HEIGHT'),
+  R(P(96,32),96,10,{f:c199,rad:5}),
+  T(P(96,52),59,12,'전공 · 하는 일','Noto Sans KR','Regular',10,'LEFT',c115,'WIDTH_AND_HEIGHT'),
+  R(P(96,68),96,8,{f:c219,rad:4}),R(P(96,84),70,8,{f:c219,rad:4})]),
+ R(RF(839.444,191.303),22,64,{s:c51,sw:3,rad:11})
+];
+const letters=[[0,34,'H',c219,'Medium'],[38,31,'E',W,'Bold'],[73,30,'L',c219,'Bold'],[107,30,'L',W,'Medium'],[141,35,'O',c219,'Bold'],[194,24,'I',c219,'Medium'],[222,24,"'",W,'Bold'],[250,37,'M',c219,'Bold']]
+ .map(([x,w,c,f,fs])=>F(P(x,0),w,35,{f,s:c153,sw:1,clip:1},[T(P(8,3),w-16,29,c,'Noto Sans KR',fs,24,'LEFT',c51,'WIDTH_AND_HEIGHT')]))
+ .concat([291,329,367].map(x=>F(P(x,0),34,38,{f:W,s:c51,sw:1.5,d:1})));
+const k=1.2651,RT=(x,y,w,h,c,fs,sz,al='LEFT',col=c51,ar='WIDTH_AND_HEIGHT')=>T(P(x,y),w,h,c,'NanumGothicCoding',fs,sz,al,col,ar);
+const dash='------------------------------',q=['∞','1','99','3','∞','7','1','∞','12','1','∞','5','2'];
+const rows=q.flatMap((v,i)=>{const y=204.951+30.363*i;return [RT(20.242,y,23,15,String(i+1).padStart(3,'0'),'Regular',15.18),R(P(70.847,y+6.326),i%3===1?113.9:151.8,10.1,{f:c219,rad:5.06}),RT(227.723,y,16,15,v,'Regular',15.18)];});
+const ABOVE=[
+ F([0.999,0.052,-0.052,0.999,519.5,790],401,38,{clip:1},letters),
+ F([0.997,-0.083,0.083,0.997,980,143.445],439,754,{},[
+  F([0.91,0.414,-0.414,0.91,238.095,-81.832],278.3,835,{},[
+   {t:'zig',m:I,w:278.3,h:835,f:W,s:c153,sh:1},
+   RT(0,30.363,278.3,25,'RECEIPT','Bold',25.3,'CENTER',c51,'HEIGHT'),
+   RT(0,68.317,278.3,15,'THINGS I LIKE','Regular',15.18,'CENTER',c51,'HEIGHT'),
+   RT(0,93.62,278.3,14,'DATE  2026.__.__','Regular',13.92,'CENTER',c115,'HEIGHT'),
+   RT(0,126.513,278.3,14,dash,'Regular',13.92,'CENTER',c153,'HEIGHT'),
+   RT(20.242,151.816,56,14,'NO  ITEM','Bold',13.92),RT(220.133,151.816,21,14,'QTY','Bold',13.92),
+   RT(0,179.648,278.3,14,dash,'Regular',13.92,'CENTER',c153,'HEIGHT'),
+   ...rows,
+   RT(0,599.671,278.3,14,dash,'Regular',13.92,'CENTER',c153,'HEIGHT'),
+   RT(20.242,624.974,45,18,'TOTAL','Bold',17.71),RT(189.769,624.974,36,18,'= ME','Bold',17.71),
+   RT(0,662.928,278.3,14,dash,'Regular',13.92,'CENTER',c153,'HEIGHT'),
+   {t:'bc',m:P(37.954,688.231),w:202.4,h:50.6},
+   RT(0,751.487,278.3,13,'THANK YOU FOR VISITING','Regular',12.65,'CENTER',c115,'HEIGHT')]),
+  tape([0.824,0.566,-0.566,0.824,339.129,-55.833],101.2,27.8,1.27)])
+];
+
+// ---------- renderer ----------
+const FAM={'Nanum Pen':"'Nanum Pen Script',cursive",'NanumGothicCoding':"'Nanum Gothic Coding',monospace",'Noto Sans KR':"'Noto Sans KR',sans-serif"};
+const WT={Regular:400,Medium:500,Bold:700};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let seed=11;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280;};
+const base=n=>`width:${n.w}px;height:${n.h}px;transform:matrix(${(n.m||I).join(',')});${n.o!=null?`opacity:${n.o};`:''}`;
+const circ=(c,r)=>`M${c-r} ${c}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0Z`;
+function torn(w,h){const p=[],st=14;for(let x=0;x<=w;x+=st)p.push([x,rnd()*5]);for(let y=st;y<=h;y+=st)p.push([w-rnd()*5,y]);for(let x=w-st;x>=0;x-=st)p.push([x,h-rnd()*5]);for(let y=h-st;y>0;y-=st)p.push([rnd()*5,y]);return p.map(a=>a.map(v=>v.toFixed(1)).join(',')).join(' ');}
+function zig(w,h){const p=[],z=12.65,n=Math.round(w/z);for(let i=0;i<=n;i++)p.push([i*w/n,i%2?0:7.6]);for(let i=n;i>=0;i--)p.push([i*w/n,h-(i%2?0:7.6)]);return p.map(a=>a.map(v=>v.toFixed(1)).join(',')).join(' ');}
+function R_(n){
+ switch(n.t){
+ case 'f':case 'r':{const sh=[];if(n.s&&!n.d)sh.push(`inset 0 0 0 ${n.sw||1}px ${n.s}`);if(n.e)sh.push(`${n.e[0]}px ${n.e[1]}px ${n.e[2]}px ${n.e[3]}px ${n.e[4]}`);
+  return `<div class="n" style="${base(n)}${n.f?`background:${n.f};`:''}${n.rad?`border-radius:${n.rad}px;`:''}${sh.length?`box-shadow:${sh.join(',')};`:''}${n.d?`outline:${n.sw}px dashed ${n.s};outline-offset:-${n.sw}px;`:''}${n.clip?'overflow:hidden;':''}">${(n.ch||[]).map(R_).join('')}</div>`;}
+ case 'e':{const r=n.w/2,sw=n.sw||0;return `<svg class="n" style="${base(n)}overflow:visible" viewBox="0 0 ${n.w} ${n.h}"><path d="${circ(r,r)}${n.ir?circ(r,r*n.ir):''}" fill-rule="evenodd" fill="${n.f||'none'}"/>${n.s?`<circle cx="${r}" cy="${r}" r="${r-sw/2}" fill="none" stroke="${n.s}" stroke-width="${sw}"/>${n.ir?`<circle cx="${r}" cy="${r}" r="${r*n.ir+sw/2}" fill="none" stroke="${n.s}" stroke-width="${sw}"/>`:''}`:''}</svg>`;}
+ case 'T':{const lines=n.c.split('\n').length;return `<div class="n" style="${base(n)}font-family:${FAM[n.ff]};font-weight:${WT[n.fs]};font-size:${n.sz}px;line-height:${n.h/lines}px;color:${n.col};text-align:${n.al.toLowerCase()};white-space:${n.ar==='WIDTH_AND_HEIGHT'||n.c.includes('\n')?'pre':'pre-wrap'}">${esc(n.c)}</div>`;}
+ case 'v':return `<svg class="n" style="${base(n)}overflow:visible" viewBox="0 0 ${n.w} ${n.h}">${n.fg.map(d=>`<path d="${d}" fill="${n.f}"/>`).join('')}</svg>`;
+ case 'svg':return `<div class="n" style="${base(n)}">${n.svg}</div>`;
+ case 'x':return `<div class="n x" style="${base(n)}"></div>`;
+ case 'bc':return `<div class="n bc" style="${base(n)}"></div>`;
+ case 'torn':return `<svg class="n" style="${base(n)}overflow:visible" viewBox="0 0 ${n.w} ${n.h}"><polygon points="${torn(n.w,n.h)}" fill="${n.f}" stroke="${n.s}" stroke-width="1.5"/></svg>`;
+ case 'zig':return `<svg class="n" style="${base(n)}overflow:visible;filter:drop-shadow(3.8px 7.6px 6px rgba(0,0,0,.12))" viewBox="0 0 ${n.w} ${n.h}"><polygon points="${zig(n.w,n.h)}" fill="${n.f}" stroke="${n.s}" stroke-width="1.2"/></svg>`;
+ }return '';}
+const $=s=>document.querySelector(s);
+$('#Lunder').innerHTML=UNDER.map(R_).join('');
+$('#Lback2').innerHTML=BACK.map(R_).join('');
+$('#Lfront').innerHTML=FRONT.map(R_).join('');
+$('#Labove').innerHTML=ABOVE.map(R_).join('');
+$('#Lpeek').innerHTML=PEEK.map(([ns,ox,oy],i)=>`<div class="pk" style="--i:${i};--ox:${ox}px;--oy:${oy}px;--px:${Math.round((ox-640)*.9)}px;--pr:${Math.round((rnd()-.5)*60)}deg">${ns.map(R_).join('')}</div>`).join('');
+const hit=$('#hit');hit.style.cssText+=`width:800px;height:766px;transform:matrix(0.996,-0.094,0.094,0.996,219.2,4.8);transform-origin:0 0;left:0;top:0;border-radius:14px`;
+
+// ---------- scroll page (02 frame, 1440 x 3060) ----------
+const BOOK=[
+ ['R',70,-120,1300,300,0,{f:c199,s:c153,rad:20}],
+ ['R',70,150,1300,90,0,{f:c219,s:c153,rad:14}],
+ ['T',0,165,1440,60,0,{c:'COLLAGE ARTBOOK ARCHIVE',ff:'Nanum Pen',sz:48,al:'CENTER',col:c51}],
+ ['T',40,30,92,33,0,{c:'← 책상으로',ff:'Nanum Pen',sz:26,al:'LEFT',col:c89,id:'backlink'}],
+ ['P',420,330,460,600,-3,{label:'콜라주 페이지 (세로)'}],
+ ['tape',600,316,100,28,-7.7],
+ ['P',940,420,380,280,5,{label:'콜라주 페이지 (가로)'}],
+ ['torn',981,821.2,260,180,-6,{f:c230}],
+ ['T',1011,881.2,136,35,-6,{c:'메모 / 날짜 조각',ff:'Nanum Pen',sz:28,al:'LEFT',col:c51}],
+ ['P',120,560,260,340,6,{label:'콜라주 페이지'}],
+ ['tape',200,546,100,28,3.6],
+ ['P',250,1040,900,520,2,{label:'펼친 양면 스캔 (spread)'}],
+ ['tape',650,1026,100,28,1.1],
+ ['torn',1120,1180,220,150,-10,{f:c242}],
+ ['T',1170,1220,59,50,-10,{c:'cut!',ff:'Nanum Pen',sz:40,al:'LEFT',col:c51}],
+ ['P',150,1830,320,420,-4,{label:'콜라주 페이지'}],
+ ['tape',260,1816,100,28,9],
+ ['P',540,1720,400,400,3,{label:'콜라주 페이지 (정사각)'}],
+ ['P',1000,1800,340,460,-5,{label:'콜라주 페이지'}],
+ ['tape',1120,1786,100,28,-8.2],
+ ['P',420,2200,280,360,7,{label:'콜라주 페이지'}],
+ ['torn',740,2230,300,200,-3,{f:'#e0e0e0'}],
+ ...[[220,2290],[220,2308],[220,2326],[132,2344]].map(([w,y])=>['R',780,y,w,8,0,{f:c219,rad:4}]),
+ ['P',1080,2330,260,200,4,{label:'디테일 컷'}]
+];
+const BH=3060;
+const it=([t,x,y,w,h,r,o={}],i)=>{const st=`width:${w}px;height:${h}px;transform:translate(${x}px,${y}px) rotate(${r}deg)`;
+ if(t==='R')return `<div class="it${y<300?' head':''}" style="${st};background:${o.f};${o.s?`box-shadow:inset 0 0 0 1.5px ${o.s};`:''}border-radius:${o.rad||0}px"></div>`;
+ if(t==='T')return `<div class="it rv${y>300?' pour':' head'}"${o.id?` id="${o.id}" role="button" tabindex="0"`:''} style="${st};font-family:${FAM[o.ff]};font-size:${o.sz}px;line-height:${h}px;color:${o.col};text-align:${o.al.toLowerCase()};white-space:pre">${esc(o.c)}</div>`;
+ if(t==='tape')return `<div class="it rv pour" style="${st};background:#fff;opacity:.85;outline:1px dashed ${c153};outline-offset:-1px"></div>`;
+ if(t==='torn')return `<svg class="it rv pour" style="${st};overflow:visible" viewBox="0 0 ${w} ${h}"><polygon points="${torn(w,h)}" fill="${o.f}" stroke="${c153}" stroke-width="1.5"/></svg>`;
+ return `<div class="it rv pour pg x" role="button" tabindex="0" aria-label="콜라주 크게 보기" data-w="${w}" data-h="${h}" style="${st};background-color:${c235};box-shadow:inset 0 0 0 1.5px ${c153},4px 8px 16px rgba(0,0,0,.12);display:grid;place-items:center;color:${c89};font-size:13px;font-weight:500">${esc(o.label||'')}</div>`;};
+const canvas=$('#canvas');canvas.innerHTML=BOOK.map(it).join('');canvas.style.height=BH+'px';
+
+// ---------- layout ----------
+const desk=$('#desk'),stage=$('#stage'),book=$('#book'),wrap=$('#canvasWrap'),lb=$('#lb'),prog=$('#prog i');
+let K=1;
+const fit=()=>{stage.style.setProperty('--s',Math.min(innerWidth/1440,innerHeight/900));K=book.clientWidth/1440||innerWidth/1440;canvas.style.transform=`scale(${K})`;wrap.style.height=BH*K+'px';};
+addEventListener('resize',fit);fit();
+
+// hover lift
+hit.addEventListener('mouseenter',()=>stage.classList.add('hov'));
+hit.addEventListener('mouseleave',()=>stage.classList.remove('hov'));
+
+// reveal below the fold
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{root:book,threshold:.1});
+
+// ---------- open: flap flips, desk slides down, pages shoot up, then pour into the scroll ----------
+let busy=false;
+const pour=()=>{
+ const els=[...canvas.querySelectorAll('.rv')];const vh=book.clientHeight,vw=book.clientWidth;
+ els.forEach(el=>{el.classList.remove('in');el.getAnimations().forEach(a=>a.cancel());});
+ let n=0;
+ els.forEach(el=>{const b=el.getBoundingClientRect();
+  if(b.top<vh*1.05&&el.classList.contains('pour')){
+   el.classList.add('in');el.style.transition='none';
+   const dx=(vw/2-(b.left+b.width/2))/K,dy=(vh+260-(b.top+b.height/2))/K;
+   el.animate([{translate:`${dx}px ${dy}px`,scale:.25,rotate:`${(rnd()-.5)*70}deg`,opacity:0},{opacity:1,offset:.25},{translate:'0 0',scale:1,rotate:'0deg',opacity:1}],{duration:1000,delay:n*70,easing:'cubic-bezier(.2,.85,.25,1.08)',fill:'backwards'});
+   n++;requestAnimationFrame(()=>el.style.transition='');
+  }else if(b.top<vh){el.classList.add('in');}
+  else io.observe(el);});
+ canvas.querySelectorAll('.head').forEach((el,i)=>{el.classList.add('in');el.animate([{translate:'0 -320px'},{translate:'0 0'}],{duration:800,delay:120+i*40,easing:'cubic-bezier(.2,.9,.3,1.1)',fill:'backwards'});});
+};
+const open=()=>{if(busy)return;busy=true;stage.classList.remove('hov');stage.classList.add('open');
+ setTimeout(()=>{book.scrollTop=0;book.classList.add('show');fit();pour();},1000);
+ setTimeout(()=>{desk.classList.add('gone');busy=false;},1500);};
+const close=()=>{if(busy)return;busy=true;desk.classList.remove('gone');
+ book.animate([{opacity:1},{opacity:0}],{duration:350,easing:'ease-in'}).onfinish=()=>{book.classList.remove('show');};
+ setTimeout(()=>stage.classList.remove('open'),150);setTimeout(()=>busy=false,1400);};
+hit.addEventListener('click',open);
+hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}});
+const back=$('#backlink');back.addEventListener('click',close);back.addEventListener('keydown',e=>{if(e.key==='Enter')close();});
+
+// progress
+book.addEventListener('scroll',()=>{const m=book.scrollHeight-book.clientHeight;prog.style.height=(m>0?book.scrollTop/m*100:0)+'%';});
+
+// lightbox
+const lbBox=lb.firstElementChild;
+canvas.addEventListener('click',e=>{const p=e.target.closest('.pg');if(!p)return;const w=+p.dataset.w,h=+p.dataset.h;const H=Math.min(innerHeight*.86,innerWidth*.86*h/w);lbBox.style.height=H+'px';lbBox.style.width=H*w/h+'px';lbBox.textContent=p.textContent;lb.classList.add('on');});
+canvas.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.pg'))e.target.click();});
+lb.addEventListener('click',()=>lb.classList.remove('on'));
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(lb.classList.contains('on'))lb.classList.remove('on');else if(book.classList.contains('show'))close();});
+}
+</script>
+</body>
+</html>
