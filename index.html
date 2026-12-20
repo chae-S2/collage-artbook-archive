@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>COLLAGE ARTBOOK ARCHIVE</title>
-<meta name="claude:search" content="A grayscale wireframe prototype of a collage artbook archive website, rebuilt from its Figma frame. A desk with scissors, washi tape, an open artbook, a receipt of favourite things and a folder in the centre; clicking the folder flips its front down, the desk slides away and the collage pages pour out into a free-form scrolling layout. Clicking a page shows it large on a dimmed background. Similar to a scrapbook or portfolio landing page.">
+<title>Pressed &amp; Kept — 조영채 콜라주 아트북 아카이브</title>
+<meta name="claude:search" content="Pressed &amp; Kept — the collage artbook archive of 조영채 (Hankyong University, Visual Media Design). A cream calling card on the desk introduces her, and the folder front carries a paper title label. The first screen is a pink silk damask desk with a large hand-made old-paper file folder tied with a pink ribbon and wax seal in the middle, all in monochrome with pink accents, surrounded by a carte-de-visite photo, an old envelope, a wooden fan, an inkstand with a quill, a pocket watch, a filigree tape-measure case, a cloth tape measure, pearl strands and glossy pink stickers. On phones the folder fills the width and the collages stack in one column. Clicking the portfolio opens it and collage pages pour out into a free-form scrolling layout; clicking a page shows it large on a dimmed background.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500;1,600&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Gothic+Coding:wght@400;700&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:'DungGeunMo';src:url('fonts/DungGeunMo.woff') format('woff'),url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/DungGeunMo.woff') format('woff');font-display:swap}
 :root{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
@@ -21,51 +22,88 @@ body{background:#fff;color:#333;font:15px/1.5 "Noto Sans KR",sans-serif;overflow
 <body>
 
 <style>
-#desk{position:fixed;inset:0;overflow:hidden;background:#fff}
+#desk{position:fixed;inset:0;overflow:hidden;background:#ece6e7 url(img/desk/desk_tex.jpg) center/cover}
+#desk::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(34vmax 28vmax at 4% 6%,rgba(255,196,214,.26),transparent 70%),radial-gradient(34vmax 28vmax at 98% 96%,rgba(255,190,210,.22),transparent 70%),linear-gradient(rgba(236,234,235,.38),rgba(236,234,235,.38)),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(60,30,40,.14))}
 #desk.gone{visibility:hidden}
-.stage{position:absolute;left:50%;top:50%;width:1440px;height:900px;transform:translate(-50%,-50%) scale(var(--s,1))}
-.L{position:absolute;inset:0;pointer-events:none}
-.slide{transition:translate .9s cubic-bezier(.65,0,.35,1)}
-#Lunder{transition-delay:.3s}#Labove{transition-delay:.38s}#Lback{transition-delay:.55s}
-#Lfront{transform-origin:690px 730px;transform:perspective(1800px) rotate(-5.4deg) rotateX(0deg) rotate(5.4deg);transition:transform .7s cubic-bezier(.5,0,.3,1),translate .9s .5s cubic-bezier(.65,0,.35,1),filter .7s}
-.lift{transition:translate .35s ease}
-.hov .lift{translate:0 -8px}
-.pk{position:absolute;inset:0;transition:translate .4s cubic-bezier(.3,1.5,.5,1),rotate .4s,opacity .3s;transform-origin:var(--ox) var(--oy)}
-.hov .pk{translate:0 -18px}
-.open .slide{translate:0 1150px}
-.open #Lfront{transform:perspective(1800px) rotate(-5.4deg) rotateX(-80deg) rotate(5.4deg);filter:brightness(.88)}
-.open .pk{translate:var(--px) -1250px;rotate:var(--pr);transition:translate .95s calc(.18s + var(--i)*.06s) cubic-bezier(.5,-.25,.6,1),rotate .95s calc(.18s + var(--i)*.06s)}
-#hit{position:absolute;pointer-events:auto;cursor:pointer;outline:none}
-#hit:focus-visible{outline:3px solid #333;outline-offset:6px;border-radius:14px}
+#scene{position:absolute;left:50%;top:50%;width:1440px;height:900px;translate:-50% -50%;scale:var(--s,1)}
+.port #scene{width:800px;height:1500px}
+.port .pr{left:var(--pl);top:var(--pt);width:var(--pw2);rotate:var(--pr2)}
+.port #fold{left:40px;top:428px;width:720px}
+.pr{position:absolute;left:var(--l);top:var(--t);width:var(--w);height:auto;translate:-50% -50%;rotate:var(--r);pointer-events:none;user-select:none;-webkit-user-drag:none;transition:translate .9s calc(.15s + var(--d,0s)) cubic-bezier(.6,0,.4,1)}
+.open .pr{translate:calc(-50% + var(--ox,0px)) calc(-50% + 1300px)}
+#fold{position:absolute;left:350px;top:140px;width:740px;aspect-ratio:938/838;transition:translate .9s .55s cubic-bezier(.65,0,.35,1)}
+.open #fold{translate:0 1400px}
+#fold img{position:absolute;left:0;top:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.fl{position:absolute;inset:0;transition:translate .35s ease}
+.hov .fl{translate:0 -.4%}
+#front{position:absolute;inset:0;transform-origin:50% 96%;transform:perspective(1600px) rotateX(0deg);transition:transform .7s cubic-bezier(.5,0,.3,1),filter .7s}
+.open #front{transform:perspective(1600px) rotateX(-64deg);filter:brightness(.9)}
+.pk{position:absolute;left:var(--x);top:var(--y);width:var(--pw);rotate:var(--rr);transform-origin:50% 100%;transition:translate .5s ease,rotate .5s}
+.pk img{position:relative!important;height:auto!important;display:block;box-shadow:0 .4vmin 1.2vmin rgba(60,30,40,.25);outline:.45vmin solid #fbf6f4}
+.hov .pk{translate:0 -4%}
+.open .pk{translate:var(--px) -1500px;rotate:var(--pr);transition:translate .95s calc(.18s + var(--i)*.06s) cubic-bezier(.5,-.25,.6,1),rotate .95s calc(.18s + var(--i)*.06s)}
+#hit{position:absolute;left:0;top:0;width:100%;height:100%;cursor:pointer;outline:none;background:none;border:0;padding:0}
+
+/* title label on the folder front + calling card */
+/* debossed (letterpress) type: ink pressed into the paper */
+.press{font-family:'DungGeunMo','Nanum Gothic Coding',monospace;color:rgba(64,48,54,.68);mix-blend-mode:multiply;
+ text-shadow:0 .045em 0 rgba(255,255,255,.85),0 -.03em 0 rgba(40,24,30,.35),0 0 .01em rgba(40,24,30,.25);-webkit-font-smoothing:antialiased}
+.press.rose{color:rgba(176,96,121,.85)}
+/* title printed into the folder front, one level line */
+.ttl{position:absolute;left:8.5%;top:31%;width:62%;container-type:inline-size;pointer-events:none}
+.ttl p{margin:0;white-space:nowrap;font-size:9.6cqw;line-height:1;letter-spacing:.08em}
+/* calling card: static, everything on one left margin */
+.idc{position:absolute;left:var(--cl,250px);top:var(--ct,505px);width:var(--cw,380px);aspect-ratio:912/529;rotate:var(--cr,-6deg);container-type:inline-size;pointer-events:none;transition:translate .9s .2s cubic-bezier(.6,0,.4,1)}
+.port .idc{--cl:165px;--ct:850px;--cw:500px;--cr:-6deg}
+.open .idc{translate:-300px 1300px}
+.idc>img{position:absolute;inset:0;width:100%;height:100%}
+.idt{position:absolute;left:0;top:0;width:100%;height:97.5%;display:flex;flex-direction:column;justify-content:space-between;padding:11.5cqw 11cqw 10cqw}
+.idt p{margin:0;white-space:nowrap}
+.idt .nm{font-size:8.4cqw;line-height:1;letter-spacing:.12em}
+.idt .intro{font-size:3.7cqw;line-height:1.5;margin-top:4.2cqw}
+.idt .meta{font-size:2.9cqw;line-height:1.6;letter-spacing:.04em}
+#hit:focus-visible{outline:3px solid #fff;outline-offset:6px;border-radius:12px}
 .open #hit{pointer-events:none}
 </style>
 <div id="desk">
- <div class="stage" id="stage">
-  <div class="L slide" id="Lunder"></div>
-  <div class="L slide" id="Lback"><div class="L lift" id="Lback2"></div></div>
-  <div class="L lift" id="Lpeek"></div>
-  <div class="L slide" id="Lfront2"><div class="L lift"><div class="L" id="Lfront"></div></div></div>
-  <div class="L slide" id="Labove"></div>
-  <div id="hit" role="button" tabindex="0" aria-label="폴더 열기"></div>
+ <div id="scene">
+ <div id="props"></div>
+ <div id="fold">
+  <div class="fl"><img src="img/desk/folder_back.png" alt="" style="width:100%;height:100%"></div>
+  <div class="fl" id="peeks"></div>
+  <div class="fl"><div id="front"><img src="img/desk/folder_front.png" alt=""><div class="ttl"><p class="press" aria-label="Pressed &amp; Kept">PRESSED <span class="press rose">&amp;</span> KEPT</p></div></div></div>
+  <button id="hit" type="button" aria-label="폴더 열기"></button>
+ </div>
+ <div class="idc" id="idcard"><img src="img/desk/id_card.png" alt=""><div class="idt"><div><p class="nm press rose">조영채</p><p class="intro press">세월감이 느껴지는 이미지들을 가공합니다.</p></div><div><p class="meta press">한경대학교 시각미디어디자인</p><p class="meta press">0chaijo@gmail.com</p></div></div></div>
  </div>
 </div>
 
 <style>
-#book{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;visibility:hidden;background:#f6f6f6}
+#book{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;visibility:hidden;background:linear-gradient(rgba(247,240,239,.84),rgba(247,240,239,.84)),url(img/desk/desk_tex.jpg) center/cover fixed #f3e9e8}
 #book.show{visibility:visible}
+#book{scrollbar-width:none;-ms-overflow-style:none}
+#book::-webkit-scrollbar{display:none}
 #canvasWrap{position:relative;width:100%}
 #canvas{position:absolute;left:0;top:0;width:1440px;transform-origin:0 0}
 .it{position:absolute;left:0;top:0;transform-origin:0 0}
-.pg{cursor:zoom-in;transition:scale .3s}
-.pg:hover{scale:1.02}
+.pg{cursor:zoom-in;transition:translate .4s ease,box-shadow .4s ease}
+.pg:hover{translate:0 -3px}
 .pg:focus-visible{outline:3px solid #333;outline-offset:4px}
 .rv{opacity:0;translate:0 70px;transition:opacity .6s,translate .8s cubic-bezier(.2,.9,.3,1.1)}
 .rv.in{opacity:1;translate:0 0}
 #backlink{cursor:pointer}
-#backlink:hover{text-decoration:underline}
-#prog{position:fixed;right:18px;top:30vh;width:2px;height:40vh;background:#dbdbdb;visibility:hidden}
-#prog i{display:block;width:100%;height:0;background:#333}
-#book.show~#prog{visibility:visible}
+#backlink:hover{opacity:.6}
+#prog{position:fixed;right:18px;top:30vh;width:2px;height:40vh;background:rgba(138,90,102,.2);visibility:hidden}
+#prog i{display:block;width:100%;height:0;background:#8a5a66}
+#book.show~#prog{visibility:hidden}
+@media (max-width:760px){
+ #canvas{position:relative!important;width:auto!important;height:auto!important;transform:none!important;padding:64px 7vw 90px}
+ #canvas .it{position:relative}
+ #canvas .pg{display:block;width:100%!important;height:auto!important;aspect-ratio:var(--ar);transform:rotate(var(--r))!important;margin:0 0 44px}
+ #canvas .pg:nth-child(odd){width:90%!important;margin-left:10%}
+ #backlink{position:fixed!important;left:14px;top:8px;transform:none!important;z-index:6}
+ #prog{right:8px}
+}
 </style>
 <main id="book" aria-label="아트북 펼침"><div id="canvasWrap"><div id="canvas"></div></div></main>
 <div id="prog"><i></i></div>
@@ -73,10 +111,10 @@ body{background:#fff;color:#333;font:15px/1.5 "Noto Sans KR",sans-serif;overflow
 <style>
 #lb{position:fixed;inset:0;background:rgba(0,0,0,.8);display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;cursor:zoom-out;z-index:10}
 #lb.on{opacity:1;visibility:visible}
-#lb div{background-color:#ebebeb;display:grid;place-items:center;color:#595959;font-weight:500;scale:.9;transition:scale .35s cubic-bezier(.2,.9,.3,1.2)}
-#lb.on div{scale:1}
+#lb img{max-width:90vw;max-height:90vh;box-shadow:0 20px 60px rgba(0,0,0,.5);scale:.9;transition:scale .35s cubic-bezier(.2,.9,.3,1.2)}
+#lb.on img{scale:1}
 </style>
-<div id="lb" role="dialog" aria-label="콜라주 크게 보기"><div class="x">콜라주 이미지</div></div>
+<div id="lb" role="dialog" aria-label="콜라주 크게 보기"><img alt=""></div>
 
 <script>
 {
@@ -190,53 +228,60 @@ function R_(n){
  case 'zig':return `<svg class="n" style="${base(n)}overflow:visible;filter:drop-shadow(3.8px 7.6px 6px rgba(0,0,0,.12))" viewBox="0 0 ${n.w} ${n.h}"><polygon points="${zig(n.w,n.h)}" fill="${n.f}" stroke="${n.s}" stroke-width="1.2"/></svg>`;
  }return '';}
 const $=s=>document.querySelector(s);
-$('#Lunder').innerHTML=UNDER.map(R_).join('');
-$('#Lback2').innerHTML=BACK.map(R_).join('');
-$('#Lfront').innerHTML=FRONT.map(R_).join('');
-$('#Labove').innerHTML=ABOVE.map(R_).join('');
-$('#Lpeek').innerHTML=PEEK.map(([ns,ox,oy],i)=>`<div class="pk" style="--i:${i};--ox:${ox}px;--oy:${oy}px;--px:${Math.round((ox-640)*.9)}px;--pr:${Math.round((rnd()-.5)*60)}deg">${ns.map(R_).join('')}</div>`).join('');
-const hit=$('#hit');hit.style.cssText+=`width:800px;height:766px;transform:matrix(0.996,-0.094,0.094,0.996,219.2,4.8);transform-origin:0 0;left:0;top:0;border-radius:14px`;
+// ---------- desk: individual props placed around the viewport ----------
+// [file, left, top, width, rotate, mobile left, mobile top, mobile width, exit x]
+const PROPS=[ // [file, x, y, width, rotate, exit x,   portrait: x, y, width, rotate]  (landscape scene 1440x900, portrait 800x1500)
+ ['p_tape',749,826,1123,-3,0, 400,1440,900,-4],
+ ['p_tape',1428,342,749,80,300, 780,760,700,84],
+ ['p_pearls',317,40,576,-7,-200, 250,150,520,-8],
+ ['p_fan',720,12,432,180,0, 400,10,440,180],
+ ['p_photo',150,235,190,7,-300, 135,265,210,7],
+ ['p_envelope',168,712,300,-9,-300, 175,1250,300,-9],
+ ['p_inkstand',1288,230,175,-6,300, 655,275,190,-6],
+ ['p_watch',1296,712,148,18,300, 690,1385,145,18],
+ ['p_case',1100,850,100,-14,100, 700,1405,110,-14]
+];
+$('#props').innerHTML=PROPS.map(([f,x,y,w,r,ox,px,py,pw,pr],i)=>`<img class="pr" src="img/desk/${f}.png" alt="" style="--l:${x}px;--t:${y}px;--w:${w}px;--r:${r}deg;--pl:${px}px;--pt:${py}px;--pw2:${pw}px;--pr2:${pr}deg;--ox:${ox}px;--d:${(i%5)*.05}s">`).join('');
+// collages peeking out between the back and front panels (% of the folder)
+const PK=[['rose-altar',7,7,15,-6],['seraphine',22,5,25,3],['petal',46,9,14,-1],['cherished',60,6,15,5],['swan-requiem',76,10,14,-4]];
+$('#peeks').innerHTML=PK.map(([src,x,y,w,r],i)=>`<div class="pk" style="--i:${i};--x:${x}%;--y:${y}%;--pw:${w}%;--rr:${r}deg;--px:${Math.round((x+w/2-50)*8)}px;--pr:${Math.round((rnd()-.5)*60)}deg"><img src="img/${src}.jpg" alt="" style="width:100%"></div>`).join('');
+// scene scale: fill the screen, but never let the folder overflow — only the surroundings get cropped
+const scene=$('#scene'),desk=$('#desk');
+const fitScene=()=>{const vw=innerWidth,vh=innerHeight,port=vh>vw*1.1;desk.classList.toggle('port',port);
+ const s=port?Math.min(Math.max(vw/800,vh/1500),vw*.92/720,vh*.86/643):Math.min(Math.max(vw/1440,vh/900),vw*.92/740,vh*.86/661);
+ scene.style.setProperty('--s',s);};
+addEventListener('resize',fitScene);fitScene();
+
+addEventListener('keydown',e=>{if(e.key==='Escape'&&cardlb.classList.contains('on'))closeCard();});
+
+const hit=$('#hit'),fold=$('#fold');
 
 // ---------- scroll page (02 frame, 1440 x 3060) ----------
 const BOOK=[
- ['R',70,-120,1300,300,0,{f:c199,s:c153,rad:20}],
- ['R',70,150,1300,90,0,{f:c219,s:c153,rad:14}],
- ['T',0,165,1440,60,0,{c:'COLLAGE ARTBOOK ARCHIVE',ff:'Nanum Pen',sz:48,al:'CENTER',col:c51}],
- ['T',40,30,92,33,0,{c:'← 책상으로',ff:'Nanum Pen',sz:26,al:'LEFT',col:c89,id:'backlink'}],
- ['P',420,330,460,600,-3,{label:'콜라주 페이지 (세로)'}],
- ['tape',600,316,100,28,-7.7],
- ['P',940,420,380,280,5,{label:'콜라주 페이지 (가로)'}],
- ['torn',981,821.2,260,180,-6,{f:c230}],
- ['T',1011,881.2,136,35,-6,{c:'메모 / 날짜 조각',ff:'Nanum Pen',sz:28,al:'LEFT',col:c51}],
- ['P',120,560,260,340,6,{label:'콜라주 페이지'}],
- ['tape',200,546,100,28,3.6],
- ['P',250,1040,900,520,2,{label:'펼친 양면 스캔 (spread)'}],
- ['tape',650,1026,100,28,1.1],
- ['torn',1120,1180,220,150,-10,{f:c242}],
- ['T',1170,1220,59,50,-10,{c:'cut!',ff:'Nanum Pen',sz:40,al:'LEFT',col:c51}],
- ['P',150,1830,320,420,-4,{label:'콜라주 페이지'}],
- ['tape',260,1816,100,28,9],
- ['P',540,1720,400,400,3,{label:'콜라주 페이지 (정사각)'}],
- ['P',1000,1800,340,460,-5,{label:'콜라주 페이지'}],
- ['tape',1120,1786,100,28,-8.2],
- ['P',420,2200,280,360,7,{label:'콜라주 페이지'}],
- ['torn',740,2230,300,200,-3,{f:'#e0e0e0'}],
- ...[[220,2290],[220,2308],[220,2326],[132,2344]].map(([w,y])=>['R',780,y,w,8,0,{f:c219,rad:4}]),
- ['P',1080,2330,260,200,4,{label:'디테일 컷'}]
+ ['T',40,30,92,33,0,{c:'←',ff:'Nanum Pen',sz:40,al:'LEFT',col:'#8a5a66',id:'backlink'}],
+ ['P',110,130,620,827,-2,{img:'rose-altar',alt:'Rose Altar'}],
+ ['P',780,240,560,747,2.5,{img:'cherished',alt:'Cherished'}],
+ ['P',150,1130,1140,641,1,{img:'seraphine',alt:'Seraphine'}],
+ ['P',90,1900,600,800,-3,{img:'swan-requiem',alt:'Swan Requiem'}],
+ ['P',760,2000,600,800,2,{img:'devotee',alt:'Devotee'}],
+ ['P',120,2880,660,660,-1.5,{img:'yours-always',alt:'yours, always'}],
+ ['P',830,2800,540,720,3,{img:'memento',alt:'Memento'}],
+ ['P',410,3680,620,827,-2,{img:'petal',alt:'petal'}]
 ];
-const BH=3060;
+const BH=4660;
 const it=([t,x,y,w,h,r,o={}],i)=>{const st=`width:${w}px;height:${h}px;transform:translate(${x}px,${y}px) rotate(${r}deg)`;
  if(t==='R')return `<div class="it${y<300?' head':''}" style="${st};background:${o.f};${o.s?`box-shadow:inset 0 0 0 1.5px ${o.s};`:''}border-radius:${o.rad||0}px"></div>`;
- if(t==='T')return `<div class="it rv${y>300?' pour':' head'}"${o.id?` id="${o.id}" role="button" tabindex="0"`:''} style="${st};font-family:${FAM[o.ff]};font-size:${o.sz}px;line-height:${h}px;color:${o.col};text-align:${o.al.toLowerCase()};white-space:pre">${esc(o.c)}</div>`;
+ if(t==='T')return `<div class="it rv${y>300?' pour':' head'}"${o.id?` id="${o.id}" role="button" tabindex="0" aria-label="책상으로 돌아가기"`:''} style="${st};font-family:${FAM[o.ff]};font-size:${o.sz}px;line-height:${h}px;color:${o.col};text-align:${o.al.toLowerCase()};white-space:pre">${esc(o.c)}</div>`;
  if(t==='tape')return `<div class="it rv pour" style="${st};background:#fff;opacity:.85;outline:1px dashed ${c153};outline-offset:-1px"></div>`;
  if(t==='torn')return `<svg class="it rv pour" style="${st};overflow:visible" viewBox="0 0 ${w} ${h}"><polygon points="${torn(w,h)}" fill="${o.f}" stroke="${c153}" stroke-width="1.5"/></svg>`;
- return `<div class="it rv pour pg x" role="button" tabindex="0" aria-label="콜라주 크게 보기" data-w="${w}" data-h="${h}" style="${st};background-color:${c235};box-shadow:inset 0 0 0 1.5px ${c153},4px 8px 16px rgba(0,0,0,.12);display:grid;place-items:center;color:${c89};font-size:13px;font-weight:500">${esc(o.label||'')}</div>`;};
+ return `<div class="it rv pour pg" role="button" tabindex="0" aria-label="${esc(o.alt||'')} 크게 보기" data-img="img/${o.img}.jpg" data-w="${w}" data-h="${h}" style="${st};--ar:${w}/${h};--r:${r*.6}deg;background:${c235};box-shadow:4px 8px 16px rgba(0,0,0,.18)"><img src="img/${o.img}.jpg" alt="${esc(o.alt||'')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block"></div>`;};
 const canvas=$('#canvas');canvas.innerHTML=BOOK.map(it).join('');canvas.style.height=BH+'px';
 
 // ---------- layout ----------
-const desk=$('#desk'),stage=$('#stage'),book=$('#book'),wrap=$('#canvasWrap'),lb=$('#lb'),prog=$('#prog i');
+const stage=desk,book=$('#book'),wrap=$('#canvasWrap'),lb=$('#lb'),prog=$('#prog i');
 let K=1;
-const fit=()=>{stage.style.setProperty('--s',Math.min(innerWidth/1440,innerHeight/900));K=book.clientWidth/1440||innerWidth/1440;canvas.style.transform=`scale(${K})`;wrap.style.height=BH*K+'px';};
+const mq=matchMedia('(max-width:760px)');
+const fit=()=>{if(mq.matches){K=1;canvas.style.transform='none';wrap.style.height='auto';return;}K=book.clientWidth/1440||innerWidth/1440;canvas.style.transform=`scale(${K})`;wrap.style.height=BH*K+'px';};
 addEventListener('resize',fit);fit();
 
 // hover lift
@@ -277,7 +322,7 @@ book.addEventListener('scroll',()=>{const m=book.scrollHeight-book.clientHeight;
 
 // lightbox
 const lbBox=lb.firstElementChild;
-canvas.addEventListener('click',e=>{const p=e.target.closest('.pg');if(!p)return;const w=+p.dataset.w,h=+p.dataset.h;const H=Math.min(innerHeight*.86,innerWidth*.86*h/w);lbBox.style.height=H+'px';lbBox.style.width=H*w/h+'px';lbBox.textContent=p.textContent;lb.classList.add('on');});
+canvas.addEventListener('click',e=>{const p=e.target.closest('.pg');if(!p)return;lbBox.src=p.dataset.img;lbBox.alt=p.getAttribute('aria-label')||'';lb.classList.add('on');});
 canvas.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('.pg'))e.target.click();});
 lb.addEventListener('click',()=>lb.classList.remove('on'));
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(lb.classList.contains('on'))lb.classList.remove('on');else if(book.classList.contains('show'))close();});
